@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis OSNK: Pengantar Pemrograman</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Game Vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #0f172a; /* Slate 900 */
+            color: #e2e8f0; /* Slate 200 */
+            font-family: 'Share Tech Mono', monospace;
+            background-image: 
+                linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9)),
+                url('https://www.transparenttextures.com/patterns/cubes.png');
+            overflow-x: hidden;
+        }
+
+        .font-retro {
+            font-family: 'Press Start 2P', cursive;
+            line-height: 1.5;
+        }
+
+        /* Retro Button Styling */
+        .btn-retro {
+            background-color: #3b82f6;
+            color: white;
+            border: 4px solid #1d4ed8;
+            box-shadow: 4px 4px 0px #1e3a8a;
+            transition: all 0.1s;
+        }
+        
+        .btn-retro:hover {
+            background-color: #60a5fa;
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #1e3a8a;
+        }
+
+        .btn-retro:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #1e3a8a;
+        }
+
+        /* Option Button Styling */
+        .btn-option {
+            background-color: #1e293b;
+            color: #38bdf8;
+            border: 2px solid #38bdf8;
+            transition: all 0.2s;
+        }
+
+        .btn-option:hover {
+            background-color: #38bdf8;
+            color: #0f172a;
+        }
+
+        .btn-option.correct {
+            background-color: #22c55e;
+            border-color: #16a34a;
+            color: white;
+            animation: blink 0.5s 2;
+        }
+
+        .btn-option.wrong {
+            background-color: #ef4444;
+            border-color: #b91c1c;
+            color: white;
+        }
+
+        /* Scanline Effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.2) 50%,
+                rgba(0,0,0,0.2)
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.3;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="scanlines"></div>
+
+    <!-- Main Game Container -->
+    <main class="w-full max-w-3xl bg-slate-800 border-4 border-blue-500 rounded-lg shadow-[0_0_20px_rgba(59,130,246,0.5)] p-6 relative z-10">
+        
+        <!-- HEADER / STATUS BAR -->
+        <header id="game-header" class="hidden flex justify-between items-center mb-8 pb-4 border-b-2 border-slate-600">
+            <div class="text-blue-400 font-bold text-lg">LEVEL: <span id="current-level">1</span>/20</div>
+            <div class="text-green-400 font-bold text-lg font-retro text-xs md:text-sm">SCORE: <span id="score-display">0</span></div>
+        </header>
+
+        <!-- SCREEN 1: START SCREEN -->
+        <section id="start-screen" class="text-center py-10 fade-in">
+            <div class="mb-6 flex justify-center">
+                <span class="text-6xl">💻</span>
+            </div>
+            <h1 class="font-retro text-2xl md:text-4xl text-blue-400 mb-4 leading-tight">OSNK INTENSIVE<br><span class="text-green-400 text-lg md:text-2xl">CLASS 2026</span></h1>
+            <p class="text-slate-300 mb-10 text-lg max-w-lg mx-auto">Selamat datang di simulasi tes Pengantar Pemrograman. Uji pemahamanmu tentang logika komputasi, sintaksis, dan fundamental pemrograman!</p>
+            <button onclick="startGame()" class="btn-retro font-retro text-sm md:text-base py-4 px-8 rounded">
+                [ START GAME ]
+            </button>
+            <p class="mt-8 text-slate-500 text-sm">Created for OSN Informatics Candidates</p>
+        </section>
+
+        <!-- SCREEN 2: QUIZ SCREEN -->
+        <section id="quiz-screen" class="hidden fade-in">
+            <div class="bg-slate-900 border-2 border-slate-600 p-4 rounded mb-6">
+                <h2 id="question-text" class="text-xl md:text-2xl text-white min-h-[80px]">Loading question...</h2>
+            </div>
+            
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options will be injected here via JS -->
+            </div>
+            
+            <div class="mt-6 flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" class="hidden btn-retro font-retro text-xs py-3 px-6 rounded">
+                    NEXT >>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: RESULT SCREEN -->
+        <section id="result-screen" class="hidden text-center py-10 fade-in">
+            <h1 class="font-retro text-3xl md:text-4xl text-yellow-400 mb-6">GAME OVER</h1>
+            
+            <div class="bg-slate-900 border-2 border-slate-600 inline-block p-6 rounded-lg mb-8">
+                <p class="text-slate-400 mb-2">FINAL SCORE</p>
+                <p id="final-score" class="font-retro text-5xl text-white mb-4">0</p>
+                <p id="rank-text" class="text-xl text-green-400 font-bold"></p>
+            </div>
+
+            <div>
+                <button onclick="resetGame()" class="btn-retro font-retro text-sm md:text-base py-3 px-6 rounded">
+                    PLAY AGAIN
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Audio Effects (Optional: using base64 or public URLs, but for stability we rely on visual feedback in CSS) -->
+
+    <script>
+        // --- GAME DATA ---
+        // Pertanyaan diambil dari Transkrip dan PDF Pengantar Pemrograman
+        const questions = [
+            {
+                question: "Sesuai dengan sambutan pembukaan, siapakah nama CEO dan ketua pelaksana utama dari OSNK Intensif tahun ini?",
+                options: ["Budi Setyawan", "Abdan Hafidz", "Stuart Russell", "Peter Norvig"],
+                correctIndex: 1
+            },
+            {
+                question: "Menurut konsep pemecahan masalah (Problem Solving), manusia sering dianggap sebagai sistem yang mencari solusi melalui 'problem space'. Singkatan dari sistem apakah manusia itu?",
+                options: ["IPS (Information-Processing Systems)", "AI (Artificial Intelligence)", "IDE (Integrated Development Environment)", "OS (Operating System)"],
+                correctIndex: 0
+            },
+            {
+                question: "Kamu membuat program: int z = 5 / 2; lalu mencetaknya. Kamu berharap hasilnya 2.5, tetapi yang keluar adalah 2. Kasus ini merupakan contoh dari...",
+                options: ["Invalid Syntax, Invalid Semantics", "Invalid Syntax, Valid Semantics", "Valid Syntax, Invalid Semantics", "Valid Syntax, Valid Semantics"],
+                correctIndex: 2
+            },
+            {
+                question: "Kesalahan penulisan aturan bahasa pemrograman (misalnya kurang titik koma atau salah ketik instruksi) disebut dengan error pada bagian...",
+                options: ["Semantics", "Kernel", "Compiler", "Syntax"],
+                correctIndex: 3
+            },
+            {
+                question: "Mengenai performa bahasa, mengapa bahasa Python (74.42s) relatif jauh lebih lambat saat dieksekusi dibandingkan dengan bahasa C++ (0.50s)?",
+                options: ["Karena Python tidak memiliki Kernel.", "Karena Python berbasis Interpreter, sedangkan C++ berbasis Compiler.", "Karena ukuran file Python selalu lebih besar.", "Karena Python dibuat untuk Artificial Intelligence saja."],
+                correctIndex: 1
+            },
+            {
+                question: "Definisi 'Pemrograman' menurut materi adalah proses pemecahan masalah melalui perancangan instruksi formal yang dapat dieksekusi oleh...",
+                options: ["Manusia", "Sistem Komputasi", "Jaringan Internet", "Buku Manual"],
+                correctIndex: 1
+            },
+            {
+                question: "Menurut kutipan di materi, manusia mencari solusi dengan menelusuri 'problem space' menggunakan...",
+                options: ["Algoritma Brute Force", "Heuristics (Heuristik)", "Kalkulus", "Bahasa Mesin"],
+                correctIndex: 1
+            },
+            {
+                question: "Buku apakah yang dikutip terkait pernyataan 'Humans are information-processing systems'?",
+                options: ["Clean Code", "Artificial Intelligence: A Modern Approach", "Introduction to Algorithms", "The Pragmatic Programmer"],
+                correctIndex: 1
+            },
+            {
+                question: "Siapakah penulis buku 'Artificial Intelligence: A Modern Approach' yang disebutkan dalam presentasi?",
+                options: ["Alan Turing", "Stuart Russell dan Peter Norvig", "Bill Gates dan Steve Jobs", "Dennis Ritchie dan Ken Thompson"],
+                correctIndex: 1
+            },
+            {
+                question: "Berdasarkan tabel performa, berapa lamakah waktu eksekusi bahasa C++ (C/clang-O3) untuk menyelesaikan 1 Miliar iterasi nested loop?",
+                options: ["0.50 detik", "1.03 detik", "74.42 detik", "0.01 detik"],
+                correctIndex: 0
+            },
+            {
+                question: "Berapa lamakah waktu eksekusi bahasa Python untuk beban kerja yang sama (1 Miliar iterasi nested loop)?",
+                options: ["0.50 detik", "9.93 detik", "28.80 detik", "74.42 detik"],
+                correctIndex: 3
+            },
+            {
+                question: "Jika kamu menulis kode `$x=6$, $y=3$; $z=x$/y;` pada bahasa C++, apa output yang akan terjadi berdasarkan slide presentasi?",
+                options: ["2", "2.5", "ERROR", "Tidak ada output"],
+                correctIndex: 2
+            },
+            {
+                question: "Kode `$x=6$, $y=3$; $z=x$/y;` yang menghasilkan ERROR dikategorikan sebagai...",
+                options: ["Valid Syntax, Invalid Semantics", "Invalid Syntax, Valid Semantics", "Runtime Error", "Logical Error"],
+                correctIndex: 1
+            },
+            {
+                question: "Komponen 'Tools' dalam membuat program pada umumnya terdiri dari Text Editor, Kernel, dan...",
+                options: ["Monitor", "Compiler / Interpreter", "Database", "Browser"],
+                correctIndex: 1
+            },
+            {
+                question: "Menurut analogi Problem Solving di materi, aktivitas 'Tidur' di malam hari merupakan solusi (Solution) untuk masalah apa?",
+                options: ["Bosan", "Lapar", "Tubuh Lelah setelah beraktivitas seharian", "Kurang inspirasi"],
+                correctIndex: 2
+            },
+            {
+                question: "Performa bahasa pemrograman (seperti C++ vs Python) erat kaitannya dengan mekanisme penerjemahannya ke...",
+                options: ["Bahasa Inggris", "Bahasa Mesin", "Diagram Alir (Flowchart)", "Biner 32-bit saja"],
+                correctIndex: 1
+            },
+            {
+                question: "OSNK Intensive Class yang dibahas pada presentasi awal ini merupakan program persiapan untuk tahun...",
+                options: ["2024", "2025", "2026", "2030"],
+                correctIndex: 2
+            },
+            {
+                question: "Organisasi/institusi apakah yang menyelenggarakan kelas OSNK Intensif ini (disebutkan di awal transkrip)?",
+                options: ["Kemdikbud", "Visa Detek", "Puspresnas", "Universitas Indonesia"],
+                correctIndex: 1
+            },
+            {
+                question: "Dalam slide pengantar dicantumkan bahwa semua yang kita lakukan, dari bangun tidur sampai tidur lagi, pada dasarnya adalah mekanisme...",
+                options: ["Problem Solving", "Looping", "Kompilasi", "Debugging"],
+                correctIndex: 0
+            },
+            {
+                question: "Jika programmu berjalan mulus tanpa error merah di layar, namun hasil perhitungannya salah (misal luas segitiga = alas + tinggi), maka programmu mengalami error pada bagian...",
+                options: ["Syntax", "Compiler", "Hardware", "Semantics"],
+                correctIndex: 3
+            }
+        ];
+
+        // --- GAME STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        // --- DOM ELEMENTS ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const gameHeader = document.getElementById('game-header');
+        
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const currentLevelDisplay = document.getElementById('current-level');
+        const scoreDisplay = document.getElementById('score-display');
+        
+        const finalScoreDisplay = document.getElementById('final-score');
+        const rankText = document.getElementById('rank-text');
+
+        // --- GAME LOGIC ---
+
+        function startGame() {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            updateScoreDisplay();
+            
+            // Switch screens
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            gameHeader.classList.remove('hidden');
+            quizScreen.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            nextBtn.classList.add('hidden');
+            
+            const currentQ = questions[currentQuestionIndex];
+            
+            // Update Header
+            currentLevelDisplay.innerText = currentQuestionIndex + 1;
+            
+            // Typewriter effect for question
+            questionText.innerHTML = '';
+            let i = 0;
+            const speed = 20; // ms
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+
+            function typeWriter() {
+                if (i < currentQ.question.length) {
+                    questionText.innerHTML += currentQ.question.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, speed);
+                } else {
+                    // Show options after typing is done
+                    renderOptions(currentQ);
+                }
+            }
+            
+            typeWriter();
+        }
+
+        function renderOptions(currentQ) {
+            currentQ.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option w-full text-left p-4 rounded text-sm md:text-base font-bold shadow-md';
+                btn.innerHTML = `<span class="text-slate-500 mr-2">[${String.fromCharCode(65 + index)}]</span> ${opt}`;
+                btn.onclick = () => selectAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, btnElement) {
+            if (hasAnswered) return; // Prevent multiple clicks
+            hasAnswered = true;
+
+            const currentQ = questions[currentQuestionIndex];
+            const allBtns = optionsContainer.children;
+
+            if (selectedIndex === currentQ.correctIndex) {
+                // Correct
+                btnElement.classList.add('correct');
+                score += 5; // 5 pts per question (max 100 for 20 questions)
+                updateScoreDisplay();
+            } else {
+                // Wrong
+                btnElement.classList.add('wrong');
+                // Highlight the correct one
+                allBtns[currentQ.correctIndex].classList.add('correct');
+            }
+
+            // Disable all buttons
+            for (let btn of allBtns) {
+                btn.style.cursor = 'not-allowed';
+            }
+
+            // Show Next Button
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                // Re-trigger animation
+                quizScreen.classList.remove('fade-in');
+                void quizScreen.offsetWidth; // trigger reflow
+                quizScreen.classList.add('fade-in');
+                
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function updateScoreDisplay() {
+            scoreDisplay.innerText = score;
+        }
+
+        function showResult() {
+            gameHeader.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            // Trigger animation
+            resultScreen.classList.remove('fade-in');
+            void resultScreen.offsetWidth;
+            resultScreen.classList.add('fade-in');
+
+            // Count Up Animation for Score
+            let currentScore = 0;
+            const scoreInterval = setInterval(() => {
+                finalScoreDisplay.innerText = currentScore;
+                if (currentScore >= score) {
+                    clearInterval(scoreInterval);
+                    setRankText();
+                } else {
+                    currentScore += 1;
+                }
+            }, 20);
+        }
+
+        function setRankText() {
+            if (score === 100) {
+                rankText.innerText = "RANK S: CALON MEDALIS OSN!";
+                rankText.className = "text-xl font-bold font-retro text-green-400 mt-4";
+            } else if (score >= 80) {
+                rankText.innerText = "RANK A: PROGRAMMER HANDAL!";
+                rankText.className = "text-xl font-bold font-retro text-blue-400 mt-4";
+            } else if (score >= 60) {
+                rankText.innerText = "RANK B: PEMULA YANG BAIK";
+                rankText.className = "text-xl font-bold font-retro text-yellow-400 mt-4";
+            } else {
+                rankText.innerText = "RANK C: SILAHKAN BACA PDF LAGI";
+                rankText.className = "text-xl font-bold font-retro text-red-500 mt-4";
+            }
+        }
+
+        function resetGame() {
+            startGame();
+        }
+    </script>
+</body>
+</html>
